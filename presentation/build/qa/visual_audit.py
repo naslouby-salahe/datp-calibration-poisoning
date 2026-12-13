@@ -5,7 +5,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 work = pathlib.Path(sys.argv[1]); work.mkdir(parents=True, exist_ok=True)
 out = {}
-for tag, f in (("plain", "DATP_CP_Presentation.pptx"), ("notes", "DATP_CP_Presentation_With_Notes.pptx")):
+for tag, f in (("plain", "I2COMSAPP2026_Paper48_Naslouby.pptx"), ("notes", "DATP_CP_Presentation.pptx")):
     d = work / tag
     subprocess.run([str(pathlib.Path(__file__).parent / "render.sh"), str(ROOT / f), str(d), "80"], check=True)
     out[tag] = sorted(d.glob("slide-*.png"))

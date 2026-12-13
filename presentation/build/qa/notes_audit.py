@@ -4,7 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); sys.path.i
 from pptx import Presentation
 from anim_audit import parse_slide
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-pr = Presentation(str(ROOT / "DATP_CP_Presentation_With_Notes.pptx"))
+pr = Presentation(str(ROOT / "DATP_CP_Presentation.pptx"))
 BAD = [r"\bDATP\b(?!-CP)", r"previous (work|study|research)", r"in our previous", r"first, the basics", r"no raw traffic", r"by design", r"devices move",
        r"beats it", r"is hurt", r"so what is new", r"rebuilt", r"strange traffic", r"protect calibration too", r"here is the full path", r"^now[ ,]"]
 fail = []; tot = 0; tot_clicks = 0

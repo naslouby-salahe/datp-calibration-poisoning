@@ -8,7 +8,7 @@ from pptx.util import Emu
 NS = {"p": "http://schemas.openxmlformats.org/presentationml/2006/main",
       "a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DECK = ROOT / "DATP_CP_Presentation.pptx"
+DECK = ROOT / "I2COMSAPP2026_Paper48_Naslouby.pptx"
 
 def X(el, q):
     return etree.XPath(q, namespaces=NS)(el)

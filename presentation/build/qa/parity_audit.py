@@ -2,8 +2,8 @@
 import zipfile, hashlib, re, sys, pathlib
 from lxml import etree
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-A = ROOT / "DATP_CP_Presentation.pptx"
-B = ROOT / "DATP_CP_Presentation_With_Notes.pptx"
+A = ROOT / "I2COMSAPP2026_Paper48_Naslouby.pptx"
+B = ROOT / "DATP_CP_Presentation.pptx"
 za, zb = zipfile.ZipFile(A), zipfile.ZipFile(B)
 na, nb = set(za.namelist()), set(zb.namelist())
 fail = []

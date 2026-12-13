@@ -2,7 +2,7 @@
 
 Single source of truth: `build/*.py` (`slides.py`, `anim.py`, `notes.py`, `lib.py`, `build_deck.py`).
 Regenerate both decks: `PY=<python with requirements.txt> bash build/qa/run.sh` (LibreOffice + poppler for rendering).
-The notes-free deck is derived from the saved With_Notes package (notes slides and notes master dropped), so slides are identical.
+The notes-free deck is derived from the saved notes package (notes slides and notes master dropped), so slides are identical.
 
 | Phase | State |
 |---|---|

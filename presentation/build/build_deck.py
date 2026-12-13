@@ -28,8 +28,8 @@ OUT = HERE.parent
 ASSETS = OUT / "assets"
 CLAIMS = json.load(open(HERE / "claims.json"))
 
-PRES_NOTES = OUT / "DATP_CP_Presentation_With_Notes.pptx"
-PRES_PLAIN = OUT / "DATP_CP_Presentation.pptx"
+PRES_NOTES = OUT / "DATP_CP_Presentation.pptx"
+PRES_PLAIN = OUT / "I2COMSAPP2026_Paper48_Naslouby.pptx"
 
 PALETTE_THEME = {"dk2": lib.NAVY, "lt2": lib.PALE, "accent1": lib.GLOBAL, "accent2": lib.LOCAL, "accent3": lib.CLUSTER,
                  "accent4": lib.ORANGE, "accent5": lib.SLATE, "accent6": lib.GREY, "hlink": "1F4E79", "folHlink": "6B4FA3"}

@@ -1,5 +1,5 @@
 # pyright: basic
-"""Speaker notes: natural spoken script, one authoritative source for the With_Notes deck and the audits.
+"""Speaker notes: natural spoken script, one authoritative source for the notes deck and the audits.
 
 Each slide: (target seconds, blocks).  Blocks:
   ("p", "spoken paragraph")
