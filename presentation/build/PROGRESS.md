@@ -25,3 +25,8 @@ Notes: all specified sentence replacements applied; 945 words, 16 click markers;
 Audits: anim 16 clicks/16 effects; notes, parity, visual PASS; verify_claims 49/49; PowerPoint COM open+playback re-run on final files (14 slides, 16 clicks, no transitions/auto-advance).
 Unchanged pixel-identical vs baseline: slides 2, 5, 7.
 Limitations: no oral rehearsal; conference poster URL not fetched; charts are native shapes; cluster diagrams schematic.
+
+## Speaker notes final refinement (2026-12-13)
+Notes rewritten for word-for-word delivery (1136 words, 16 click markers, no timing lines). Applied by surgical edit of ppt/notesSlides/*.xml only
+(99 package entries; 14 notes parts differ, everything else byte-identical); notes.py updated and verified to regenerate identical notes XML.
+Notes-free deck I2COMSAPP2026_Paper48_Naslouby.pptx untouched.

@@ -5,12 +5,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import notes
 
 tot = 0
-print("slide words clicks paragraphs target_s")
+print("slide words clicks paragraphs")
 for n in range(1, 15):
     w, c, p = notes.slide_stats(n)
     tot += w
-    print(f"{n:>5} {w:>5} {c:>6} {p:>10} {notes.TARGETS[n]:>8}")
-print("total spoken words:", tot, "| sum of targets:", sum(notes.TARGETS.values()), "s")
-for wpm in (130, 140, 150, 160):
+    print(f"{n:>5} {w:>5} {c:>6} {p:>10}")
+print("total spoken words:", tot)
+for wpm in (90, 100, 110, 120, 130):
     rows, t = notes.estimate(wpm)
-    print(f"{wpm} wpm: {int(t//60)}:{int(t%60):02d} total (incl. 2 s per click, 0.8 s per paragraph, 1 s per slide change)")
+    raw = tot / wpm * 60
+    print(f"{wpm} wpm: speech only {int(raw//60)}:{int(raw%60):02d} | with pauses {int(t//60)}:{int(t%60):02d} (2 s per click, 0.8 s per paragraph, 1 s per slide change)")

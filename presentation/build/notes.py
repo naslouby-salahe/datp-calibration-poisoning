@@ -1,7 +1,7 @@
 # pyright: basic
 """Speaker notes: natural spoken script, one authoritative source for the notes deck and the audits.
 
-Each slide: (target seconds, blocks).  Blocks:
+Each slide: a list of blocks.  Blocks:
   ("p", "spoken paragraph")
   ("click", "what appears")      -> must match the Nth animation click of the slide
 """
@@ -10,104 +10,135 @@ from pptx.util import Pt
 from pptx.dml.color import RGBColor
 
 SCRIPT = {
-    1: (20, [
+    1: [
         ("p", "Good morning, everyone."),
-        ("p", "My name is Salaheddine Naslouby, and today I will present our research on calibration poisoning in federated IoT anomaly detection."),
-        ("p", "Our study explores how a single compromised device can affect a detection system, even after the model has been trained."),
-    ]),
-    2: (30, [
-        ("p", "Federated learning allows several devices to train a shared model without centralizing their raw data. Each device trains locally, using its own network traffic."),
+        ("p", "My name is Salaheddine Naslouby."),
+        ("p", "Today, I will present our research on calibration poisoning in federated IoT anomaly detection."),
+        ("p", "In this study, we look at how a single compromised device can affect a detection system, even after the model has been trained."),
+    ],
+    2: [
+        ("p", "First, let's briefly look at how federated learning works."),
+        ("p", "The idea is to allow several devices to train a shared model without sharing their raw data. Each device trains the model using its own data."),
         ("click", "Local model updates"),
-        ("p", "The devices send their model updates to a central server."),
+        ("p", "The devices then send their model updates to a central server."),
         ("click", "Aggregated model"),
-        ("p", "The server combines these updates and sends the shared model back to the devices. In our case, this model is used for network anomaly detection."),
-    ]),
-    3: (25, [
-        ("p", "For anomaly detection, we use an autoencoder trained on benign network traffic. It learns to reconstruct that traffic, and the reconstruction error gives us an anomaly score."),
-        ("p", "Normal traffic generally produces a low reconstruction error."),
+        ("p", "The server combines these updates and sends the shared model back to the devices."),
+        ("p", "In our case, this model is used to detect unusual network traffic."),
+    ],
+    3: [
+        ("p", "To detect unusual traffic, we use a type of model called an autoencoder."),
+        ("p", "The model is trained on normal network traffic. It learns to reconstruct its input."),
+        ("p", "As we can see here, normal traffic usually produces a small reconstruction error."),
         ("click", "Unusual traffic panel"),
-        ("p", "Unusual traffic tends to produce a larger error and a higher score. Unusual does not necessarily mean malicious."),
-    ]),
-    4: (35, [
-        ("p", "To decide whether an observation is anomalous, we need an alarm threshold. Scores above it are classified as anomalous."),
+        ("p", "With unusual traffic, the error is often larger."),
+        ("p", "We use this error as an anomaly score. A higher score means that the traffic is more unusual, but not necessarily malicious."),
+    ],
+    4: [
+        ("p", "Now that we have an anomaly score, how do we decide when to raise an alarm?"),
+        ("p", "For this, we need a threshold."),
         ("click", "Alarm threshold"),
-        ("p", "Each device calibrates its threshold so that about ninety-five percent of its benign calibration scores lie at or below it."),
+        ("p", "Each device calculates its initial threshold using normal calibration scores. Around ninety-five percent of these scores are at or below the threshold."),
+        ("p", "During detection, any score above the deployed threshold is considered anomalous."),
         ("click", "Calibration stage and research question"),
-        ("p", "This calibration happens after training, and the training-side defenses we reviewed do not address this input."),
-        ("p", "So our question is whether a well-trained federated detector can still become vulnerable through its calibration stage."),
-    ]),
-    5: (40, [
-        ("p", "In this study, we consider three threshold-sharing policies within the same federated detection system. The trained model is the same in all three."),
-        ("p", "With Global, all nine clients share one threshold, obtained by averaging their individual thresholds."),
+        ("p", "An important point here is that calibration happens after training."),
+        ("p", "The training defenses that we reviewed do not address these calibration inputs."),
+        ("p", "This leads us to our main research question."),
+        ("p", "Can a well-trained model still become vulnerable through its calibration stage?"),
+    ],
+    5: [
+        ("p", "To answer this question, we consider three different ways of sharing thresholds."),
+        ("p", "In all three cases, we use exactly the same trained model."),
+        ("p", "The first policy is Global. We calculate the average of the individual thresholds, and all nine devices use that same threshold."),
         ("click", "Local policy"),
-        ("p", "With Local, each client keeps its own threshold."),
+        ("p", "The second policy is Local. Here, each device keeps its own threshold."),
         ("click", "Cluster policy"),
-        ("p", "With Cluster, clients with similar calibration-score statistics form three groups, and each group shares a threshold."),
-        ("p", "This allows us to study how threshold sharing affects the impact of calibration poisoning."),
-    ]),
-    6: (40, [
-        ("p", "The intervention takes place after training. One client at a time is compromised, and part of its benign calibration scores is replaced with selected scores from its own benign distribution. The threshold is recomputed, while the model and the test scores do not change."),
+        ("p", "The third policy is Cluster. We divide the devices into three groups based on the statistical properties of their calibration scores. Each group shares a threshold."),
+        ("p", "This allows us to study how different sharing policies affect the impact of calibration poisoning."),
+    ],
+    6: [
+        ("p", "So, how does calibration poisoning work?"),
+        ("p", "Once the model has been trained, we consider one compromised device at a time."),
+        ("p", "We replace some of its normal calibration scores with selected scores from the same device's normal traffic. We then calculate the threshold again."),
+        ("p", "The trained model and the test scores remain unchanged."),
         ("click", "Threshold raising"),
-        ("p", "Raising the threshold can turn detected attacks into missed detections."),
+        ("p", "If we raise the threshold, some attacks that were previously detected may now go unnoticed."),
         ("click", "Threshold lowering"),
-        ("p", "Lowering it makes more benign observations trigger false alarms."),
-        ("p", "Our experiments focus on calibration scores. We do not demonstrate how such scores could be produced through network traffic."),
-    ]),
-    7: (25, [
-        ("p", "We use the N-BaIoT dataset, which contains recorded traffic from nine physical IoT devices, including doorbells, cameras, a thermostat and a baby monitor."),
-        ("p", "Each device is one federated client. The records have one hundred fifteen features, and the traffic is either benign or generated by the Mirai and BASHLITE botnets. These are recorded traces, not a new deployment."),
-    ]),
-    8: (40, [
-        ("p", "For each training seed, we train a shared model and keep it frozen. We then compare clean and contaminated calibration, with the same model and the same test scores in each pair."),
-        ("p", "We evaluate three policies, four replacement fractions and twenty seeds, with each of the nine clients compromised in turn."),
+        ("p", "If we lower the threshold, more normal traffic may trigger false alarms."),
+        ("p", "Our experiments focus on the calibration scores themselves. We do not demonstrate an attack through actual network traffic."),
+    ],
+    7: [
+        ("p", "For our experiments, we use the N-BaIoT dataset."),
+        ("p", "It contains recorded network traffic from nine real IoT devices, including cameras, doorbells, a thermostat and a baby monitor."),
+        ("p", "Each device represents one client in our federated system."),
+        ("p", "Each record contains one hundred and fifteen traffic features. The dataset includes normal traffic and traffic from two botnets: Mirai and BASHLITE."),
+        ("p", "We use existing traffic recordings, rather than a new hardware deployment."),
+    ],
+    8: [
+        ("p", "Our experimental setup is designed to isolate the effect of calibration poisoning."),
+        ("p", "For each training seed, we train a model and keep it fixed."),
+        ("p", "We then compare clean and contaminated calibration, using exactly the same model and test scores."),
+        ("p", "We evaluate three policies, four replacement levels and twenty training seeds. Each of the nine devices is compromised in turn."),
         ("click", "Matched-control finding"),
-        ("p", "As a control, we replace the same number of scores at random. Across all eighteen main conditions, targeted contamination produced a larger threshold shift in the intended direction than matched random replacement. This result was consistent across all twenty seed averages."),
-    ]),
-    9: (40, [
-        ("p", "We start with missed attacks on the compromised device."),
-        ("p", "The detection-rate loss grows with the replacement fraction under all three policies. At forty percent, it ranges from five and a half to almost eight percentage points, and Local shows the largest loss."),
+        ("p", "We also compare targeted score replacement with random replacement, using the same number of scores."),
+        ("p", "In all eighteen main conditions with non-zero replacement, targeted replacement produced a larger threshold change in the expected direction."),
+        ("p", "This result was consistent across all twenty seed averages."),
+    ],
+    9: [
+        ("p", "Let's now look at the results, starting with the compromised device."),
+        ("p", "The detection rate is the share of attack observations that are correctly detected."),
+        ("p", "As we replace more calibration scores, the detection rate drops under all three policies."),
+        ("p", "At forty percent replacement, the loss ranges from about five and a half to eight percentage points."),
+        ("p", "The Local policy shows the largest loss on the compromised device."),
         ("click", "Practical interpretation"),
-        ("p", "To put this in perspective, we see roughly five hundred fifty to eight hundred additional missed detections. These figures express the average detection loss per ten thousand attack observations."),
-        ("p", "The compromised device suffers even though the trained model never changes."),
-    ]),
-    10: (40, [
-        ("p", "What about the other devices?"),
-        ("p", "Under Global, their detection rate drops by almost four percentage points, because the shared threshold changes for everyone."),
+        ("p", "To better understand these numbers, imagine ten thousand attack observations."),
+        ("p", "Depending on the policy, the average loss represents roughly five hundred and fifty to eight hundred additional missed detections."),
+        ("p", "And all of this happens without changing the trained model."),
+    ],
+    10: [
+        ("p", "But what happens to the other eight devices?"),
+        ("p", "Here, we look at forty percent replacement, which raises the threshold."),
+        ("p", "With Global, their average detection rate drops by almost four percentage points. This is because every device uses the same threshold."),
         ("click", "Local policy"),
-        ("p", "Under Local, they are unaffected, because each device keeps its own threshold."),
+        ("p", "With Local, the other devices are not affected, since each device keeps its own threshold."),
         ("click", "Cluster policy"),
-        ("p", "Under Cluster, the average rises slightly, but this is not a general improvement. The effects depend on group membership, and the groups can change, so some devices gain while others lose."),
-        ("p", "Threshold sharing changes how the effects of calibration contamination spread across the federation."),
-    ]),
-    11: (35, [
-        ("p", "To understand the Cluster result, we recomputed the groups after contamination. The diagram shows an initial grouping."),
+        ("p", "With Cluster, we see a different result."),
+        ("p", "The average detection rate increases slightly. However, this does not mean that every device benefits."),
+        ("p", "Some devices perform better, while others perform worse."),
+        ("p", "To understand why, we need to look at how the groups change."),
+    ],
+    11: [
+        ("p", "Here, we can see a schematic example of how the devices are grouped before calibration poisoning."),
         ("click", "Recomputed groups and comparison"),
-        ("p", "After contamination, group membership can change. At forty percent replacement, the cluster configuration changed in nearly eighty-seven percent of the evaluations."),
-        ("p", "With fixed groups, the average detection rate on the other devices decreases. When the groups are recomputed, the average increases instead."),
-        ("p", "These are average effects, not gains experienced by every device."),
-    ]),
-    12: (25, [
-        ("p", "The second objective concerns false alarms: the proportion of benign observations that are incorrectly classified as anomalous."),
-        ("p", "Lowering the threshold increases the average rate under all three policies."),
+        ("p", "After poisoning, the calibration scores change, and the devices may move from one group to another."),
+        ("p", "At forty percent replacement, the groups changed in nearly eighty-seven percent of the evaluations."),
+        ("p", "When we keep the original groups fixed, the average detection rate on the other devices drops."),
+        ("p", "But when we form the groups again using the new calibration scores, the average detection rate increases instead."),
+        ("p", "This shows that changes in group membership play an important role in the results."),
+    ],
+    12: [
+        ("p", "So far, we have looked at missed attacks. Now, let's look at false alarms."),
+        ("p", "When the threshold is lowered, more normal traffic may be incorrectly detected as unusual."),
+        ("p", "As we can see, the average false-positive rate across all nine devices increases under all three policies."),
+        ("p", "The largest increase is observed with Cluster."),
         ("click", "Dispersion observation"),
-        ("p", "Under Global, the false-positive rates become relatively more similar across devices, even though their average increases. More similar rates do not mean fewer false alarms."),
-    ]),
-    13: (45, [
-        ("p", "Our first contribution is to characterize a vulnerability after training: changing calibration inputs affects detection, even though the trained model is preserved."),
-        ("p", "Second, the impact of one compromised client depends on how thresholds are shared."),
-        ("p", "Third, recomputing cluster assignments can change both the size and the direction of the effects on other devices."),
-        ("p", "These findings are supported by paired experiments, matched controls and sensitivity analyses."),
+        ("p", "With Global, the false-positive rates show less relative variation across devices, but the average still increases."),
+        ("p", "In other words, less variation does not necessarily mean fewer false alarms."),
+    ],
+    13: [
+        ("p", "To summarize, our study provides three main contributions."),
+        ("p", "First, we show that a detection system can remain vulnerable even after its model has been trained."),
+        ("p", "Second, we show that the impact of a single compromised device depends on how thresholds are shared."),
+        ("p", "Third, we show how changes in group membership can affect the results on other devices."),
+        ("p", "These findings are supported by repeated experiments, comparisons with random replacement and additional validation."),
         ("click", "Main implication"),
-        ("p", "Overall, security depends not only on model integrity, but also on calibration integrity and threshold-sharing decisions. Our study characterizes this vulnerability and motivates protecting the calibration inputs."),
-    ]),
-    14: (15, [
-        ("p", "To conclude, our results show that protecting the trained model alone is not enough."),
-        ("p", "Calibration integrity and the way thresholds are shared also play an important role in federated IoT security."),
-        ("p", "Thank you for your attention."),
-    ]),
+        ("p", "The main message is simple."),
+        ("p", "Protecting the trained model is not enough. We also need to protect the calibration process and consider how thresholds are shared."),
+    ],
+    14: [
+        ("p", "Thank you very much for your attention."),
+        ("p", "I would be happy to answer any questions."),
+    ],
 }
-
-TARGETS = {n: v[0] for n, v in SCRIPT.items()}
 
 
 def words(s):
@@ -115,7 +146,7 @@ def words(s):
 
 
 def slide_stats(n):
-    blocks = SCRIPT[n][1]
+    blocks = SCRIPT[n]
     w = sum(words(b[1]) for b in blocks if b[0] == "p")
     c = sum(1 for b in blocks if b[0] == "click")
     p = sum(1 for b in blocks if b[0] == "p")
@@ -133,8 +164,8 @@ def estimate(wpm, click_s=2.0, para_pause_s=0.8, slide_s=1.0):
 
 
 def render(n):
-    t, blocks = SCRIPT[n]
-    lines = [("target", f"Target: {t} seconds"), ("", "")]
+    blocks = SCRIPT[n]
+    lines = []
     k = 0
     for b in blocks:
         if b[0] == "click":
@@ -162,14 +193,11 @@ def set_notes(slide, lines):
         elif kind == "click":
             r.font.size = Pt(16); r.font.bold = True
             r.font.color.rgb = RGBColor(0xC2, 0x60, 0x3F)
-        else:
-            r.font.size = Pt(14); r.font.bold = True
-            r.font.color.rgb = RGBColor(0x64, 0x74, 0x8B)
 
 
 def attach(prs, ctx):
     for n in range(1, 15):
-        clicks_script = sum(1 for b in SCRIPT[n][1] if b[0] == "click")
+        clicks_script = sum(1 for b in SCRIPT[n] if b[0] == "click")
         clicks_anim = len(ctx.anims[n - 1].clicks)
         assert clicks_script == clicks_anim, f"slide {n}: notes have {clicks_script} clicks, animation has {clicks_anim}"
         set_notes(prs.slides[n - 1], render(n))
