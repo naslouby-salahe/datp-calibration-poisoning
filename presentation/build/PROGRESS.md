@@ -15,3 +15,13 @@ The notes-free deck is derived from the saved With_Notes package (notes slides a
 
 Known limitations: charts are native shapes, not chart objects; cluster diagrams on slides 5, 10, 11 are schematic;
 poster URL from the task could not be downloaded (logo verified against the conference website header asset instead); no oral rehearsal.
+
+
+## Final surgical corrections (2026-12-13)
+Done: slide 1 presenter tag; 3 legend size; 4 histogram upper tail ~5% + subtitle; 6 calibration-scores -> contamination -> threshold-changes strip + scope sentence;
+8 simplified (workflow, 9/20/3/4 config, compact split, matched control); 9 detection-rate definition + 40%-only CI table; 10 subtitle + dotted "may change" Cluster clients;
+11 condition label; 12 subtitle + trimmed right column; 13 contribution wording + defense-scope sentence; 14 minimal closing (thanks, name, email, DOI, small QR).
+Notes: all specified sentence replacements applied; 945 words, 16 click markers; timing 7:21 @160, 7:44 @150, 8:11 @140, 8:42 @130 wpm (estimates, no rehearsal).
+Audits: anim 16 clicks/16 effects; notes, parity, visual PASS; verify_claims 49/49; PowerPoint COM open+playback re-run on final files (14 slides, 16 clicks, no transitions/auto-advance).
+Unchanged pixel-identical vs baseline: slides 2, 5, 7.
+Limitations: no oral rehearsal; conference poster URL not fetched; charts are native shapes; cluster diagrams schematic.

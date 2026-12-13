@@ -286,7 +286,7 @@ def device(shapes, kind, x, y, s, color=NAVY, tile=WHITE, name=None, line_c=None
     return g
 
 
-def device_grid(shapes, cx0, cy0, tile=0.74, pitch=0.98, victim=None, outline=None, hit=(), glyph=NAVY):
+def device_grid(shapes, cx0, cy0, tile=0.74, pitch=0.98, victim=None, outline=None, hit=(), glyph=NAVY, maybe=()):
     """3x3 grid of the fixed device order.  victim: index drawn in muted orange; hit: indices outlined in orange
     (threshold also changed); outline: colour of the plain tile outline (None = no outline)."""
     out = []
@@ -299,6 +299,9 @@ def device_grid(shapes, cx0, cy0, tile=0.74, pitch=0.98, victim=None, outline=No
             g.shapes[0].line.width = Pt(2.25)
         elif i in hit:
             g = device(shapes, kind, x, y, tile, color=glyph, tile=WHITE, line_c=ORANGE, name=f"client{i+1}_affected")
+        elif i in maybe:
+            g = device(shapes, kind, x, y, tile, color=glyph, tile=WHITE, line_c=ORANGE, name=f"client{i+1}_may_change")
+            _line(g.shapes[0], ORANGE, 1.0, "sysDot")
         else:
             g = device(shapes, kind, x, y, tile, color=glyph, tile=WHITE, line_c=outline, name=f"client{i+1}")
         out.append(g)

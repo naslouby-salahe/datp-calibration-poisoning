@@ -11,6 +11,6 @@ for n in range(1, 15):
     tot += w
     print(f"{n:>5} {w:>5} {c:>6} {p:>10} {notes.TARGETS[n]:>8}")
 print("total spoken words:", tot, "| sum of targets:", sum(notes.TARGETS.values()), "s")
-for wpm in (130, 150, 170, 190):
+for wpm in (130, 140, 150, 160):
     rows, t = notes.estimate(wpm)
     print(f"{wpm} wpm: {int(t//60)}:{int(t%60):02d} total (incl. 2 s per click, 0.8 s per paragraph, 1 s per slide change)")

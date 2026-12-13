@@ -5,6 +5,7 @@ from pptx.util import Inches
 from pptx.enum.shapes import MSO_SHAPE
 from lib import *  # noqa
 from lib import _fill, _line  # noqa
+from lib import footer as lib_footer  # noqa
 
 ASSETS = None  # set by build_deck
 MINUS = "−"
@@ -66,6 +67,14 @@ def server(shapes, x, y, w, h, name="aggregation_server"):
     return g
 
 
+def sub_size(sl, pt):
+    for sh in sl.shapes:
+        if sh.name == "Subtitle":
+            for p in sh.text_frame.paragraphs:
+                for r in p.runs:
+                    r.font.size = Pt(pt)
+
+
 def tbl_text(shapes, x, y, w, h, s, size=18, bold=False, color=NAVY, align="l", anchor="m", **kw):
     return text(shapes, x, y, w, h, s, size=size, bold=bold, color=color, align=align, anchor=anchor, **kw)
 
@@ -97,7 +106,7 @@ def s01(ctx):
     text(s, 0.9, 3.6, SW - 1.8, 0.55, "A Policy-Differentiated Vulnerability Analysis", size=26, color=SLATE, align="c", name="Subtitle")
     line(s, SW / 2 - 0.8, 4.3, SW / 2 + 0.8, 4.3, RULE, 2.0, name="title_rule")
     text(s, 0.9, 4.55, SW - 1.8, 0.45,
-         [[("Salaheddine Naslouby", {}), ("1", {"sup": True}), ("   ·   ", {"color": SLATE}), ("Mohamed Lachgar", {}), ("2", {"sup": True}),
+         [[("Salaheddine Naslouby", {}), ("1", {"sup": True}), (" (presenter)", {"bold": False, "size": 15, "color": SLATE}), ("   ·   ", {"color": SLATE}), ("Mohamed Lachgar", {}), ("2", {"sup": True}),
            ("   ·   ", {"color": SLATE}), ("Hamid Hrimech", {}), ("1", {"sup": True})]], size=22, bold=True, align="c", name="Authors")
     text(s, 0.9, 5.1, SW - 1.8, 0.7,
          [[("1", {"sup": True}), (" Hassan First University, National School of Applied Sciences (ENSA), LAMSAD Laboratory, Berrechid, Morocco", {})],
@@ -177,10 +186,10 @@ def s03(ctx):
         gs = g.shapes
         text(gs, x, 3.6, 5.8, 0.4, title, size=21, bold=True, color=NAVY)
         _feature_bars(gs, x + 0.1, 5.35, 1.3, inp, rec)
-        rect(gs, x + 3.25, 4.12, 0.18, 0.18, fill=BARFILL)
-        text(gs, x + 3.5, 4.04, 1.0, 0.3, "input", size=14, color=SLATE)
-        rect(gs, x + 4.3, 4.12, 0.18, 0.18, fill=None, line=NAVY, lw=1.75)
-        text(gs, x + 4.55, 4.04, 1.3, 0.3, "reconstruction", size=14, color=SLATE)
+        rect(gs, x + 3.1, 4.12, 0.18, 0.18, fill=BARFILL)
+        text(gs, x + 3.35, 4.04, 0.8, 0.3, "input", size=15, color=SLATE)
+        rect(gs, x + 4.0, 4.12, 0.18, 0.18, fill=None, line=NAVY, lw=1.75)
+        text(gs, x + 4.25, 4.04, 1.5, 0.3, "reconstruction", size=15, color=SLATE)
         text(gs, x + 3.25, 4.6, 2.5, 0.3, "Anomaly score", size=15, bold=True, color=SLATE)
         rect(gs, x + 3.25, 4.95, 2.4, 0.22, fill=None, line=SLATE, lw=1.0)
         rect(gs, x + 3.25, 4.95, 2.4 * score, 0.22, fill=NAVY)
@@ -200,9 +209,9 @@ def s03(ctx):
 
 # ====================================================================== 4
 def s04(ctx):
-    sl, A = ctx.new("Threshold Calibration: A Security Gap", "An anomaly score alone does not trigger an alarm: the detector needs a decision threshold.")
+    sl, A = ctx.new("Threshold Calibration: A Security Gap", "The decision threshold determines when an anomaly score triggers an alarm.")
     s = sl.shapes
-    heights = [3, 9, 15, 18, 16, 12, 9, 6, 4, 2.5, 1.5, 1.0, 0.6, 0.4]
+    heights = [3, 8, 14, 17, 15, 11.5, 8.5, 6, 4.5, 3.2, 2.1, 1.4, 0.9, 0.5]   # upper four bins = ~5% of the area
     bw, x0, yb, hs = 0.43, 0.8, 4.05, 0.105
     text(s, 0.6, 1.7, 6.6, 0.35, "Benign calibration scores (conceptual)", size=18, bold=True, color=SLATE)
     for i, h in enumerate(heights):
@@ -213,7 +222,9 @@ def s04(ctx):
     thr = group(s, "calibrated_threshold")
     vline(thr.shapes, tx, 2.2, yb, LOCAL, 3.0)
     text(thr.shapes, tx - 2.5, 2.1, 2.4, 0.5, [[("Alarm threshold", {"bold": True, "color": LOCAL})]], size=17, align="r")
-    text(thr.shapes, tx + 0.1, 2.5, 1.6, 0.9, ["scores above", "are anomalous"], size=15, color=NAVY)
+    for i in range(10, len(heights)):
+        rect(thr.shapes, x0 + i * bw, yb - heights[i] * hs, bw - 0.04, heights[i] * hs, fill=SLATE, name=f"tail_bin{i+1}")
+    text(thr.shapes, tx + 0.1, 2.75, 2.2, 0.9, ["about 5% of", "calibration scores", "lie above"], size=15, color=NAVY)
     # right-hand explanation
     text(s, 7.5, 1.75, 5.2, 2.6,
          [[("Calibration. ", {"bold": True}), ("Each device sets its threshold so that about 95% of its benign calibration scores are at or below it.", {})],
@@ -274,17 +285,17 @@ def s05(ctx):
 
 # ====================================================================== 6
 def s06(ctx):
-    sl, A = ctx.new("DATP-CP: Calibration Poisoning", "The intervention takes place after training, at the level of calibration scores.")
+    sl, A = ctx.new("DATP-CP: Calibration Poisoning", "The intervention takes place after training and changes only the calibration input.")
     s = sl.shapes
-    steps = [("Trained model", "Already trained; it stays unchanged."),
-             ("Compromised client", "Part of its benign calibration scores is replaced with selected benign scores."),
-             ("Threshold recomputed", "Recalculated from the modified calibration scores."),
-             ("Test scores unchanged", "Evaluation uses the same scores as the clean condition.")]
-    for i, (h, b) in enumerate(steps):
-        x = 0.6 + i * 3.08
-        if i:
-            line(s, x - 0.14, 1.75, x - 0.14, 2.8, RULE, 1.0)
-        text(s, x, 1.7, 2.85, 1.2, [[(h, {"bold": True, "size": 18, "color": ORANGE if i == 1 else NAVY})], [(b, {"size": 16, "color": SLATE})]], spacing=2, name=f"step_{i+1}")
+    flow = [("Calibration scores", "One client's benign scores", NAVY),
+            ("Contamination", "Part replaced by selected scores", ORANGE),
+            ("Threshold changes", "Recomputed from the new scores", NAVY)]
+    for k, (h, b, col) in enumerate(flow):
+        x = 0.6 + k * 4.15
+        text(s, x, 1.68, 3.55, 0.8, [[(h, {"bold": True, "size": 20, "color": col})], [(b, {"size": 16, "color": SLATE})]], spacing=2, name=f"flow_{k+1}")
+        if k < 2:
+            line(s, x + 3.6, 2.0, x + 4.05, 2.0, SLATE, 2.0, head=True, name=f"flow_arrow_{k+1}")
+    text(s, 0.6, 2.5, 12.1, 0.35, "The model is already trained: model weights and test scores remain unchanged.", size=16, color=NAVY, name="unchanged_note")
     line(s, 0.6, 3.0, SW - 0.6, 3.0, RULE, 1.0)
     px = [0.6, 6.9]
     pw = 5.8
@@ -327,7 +338,7 @@ def s06(ctx):
         A.click_targets[key] = g
     A.click("Threshold raising", A.fx(A.click_targets["raise"], "fade", dur=0.4))
     A.click("Threshold lowering", A.fx(A.click_targets["lower"], "fade", dur=0.4))
-    text(s, 0.6, 6.38, 12.1, 0.4, "Score-level vulnerability analysis; traffic-level realizability is not established.", size=17, color=SLATE, italic=True, align="c", name="scope_statement")
+    text(s, 0.6, 6.38, 12.1, 0.4, "Calibration-score vulnerability analysis; a network-packet attack is not demonstrated.", size=17, color=SLATE, italic=True, align="c", name="scope_statement")
     return sl, A
 
 
@@ -365,38 +376,33 @@ def s07(ctx):
 def s08(ctx):
     sl, A = ctx.new("Experimental Methodology and Validation", "A paired design: one trained model, evaluated under clean and contaminated calibration.")
     s = sl.shapes
-    chevrons(s, ["Federated training", "Frozen model", "Calibration", "Evaluation"], 0.6, 1.75, 0.6, size=18)
-    text(s, 0.6, 2.42, 12.1, 0.3, "A model is trained for each training seed and reused across all conditions of that seed.", size=15, color=SLATE)
-    # chronological split
-    text(s, 0.6, 2.9, 12.1, 0.3, "Benign traffic is split in time order; attack-labelled traffic is reserved for evaluation.", size=16, color=NAVY, bold=True)
+    chevrons(s, ["Train", "Freeze", "Calibrate", "Evaluate"], 0.6, 1.75, 0.6, size=20)
+    text(s, 0.6, 2.42, 12.1, 0.3, "One federated model per training seed, reused for that seed's clean and contaminated conditions, with identical test scores.", size=15, color=SLATE, name="pairing_note")
+    cfg = [("9", "clients, each compromised in turn"), ("20", "training seeds"), ("3", "threshold policies"), ("4", "replacement levels: 0%, 10%, 20%, 40%")]
+    cw = 12.13 / 4
+    for k, (n, lab) in enumerate(cfg):
+        x = 0.6 + k * cw
+        if k:
+            line(s, x - 0.1, 3.1, x - 0.1, 3.9, RULE, 1.0)
+        text(s, x, 3.0, cw - 0.2, 0.6, n, size=36, bold=True, color=NAVY, anchor="m", name=f"config_{k+1}")
+        text(s, x, 3.58, cw - 0.25, 0.5, lab, size=16, color=NAVY, name=f"config_label_{k+1}")
+    text(s, 0.6, 4.35, 12.1, 0.3, "Benign traffic is split in time order; attack-labelled traffic is used only for evaluation.", size=15, color=SLATE, name="split_note")
     total = SW - 2 * 0.6
     parts = [("Training 60%", 60, "C5CFDB", NAVY), ("", 1, None, None), ("Calibration 20%", 20, LOCAL, WHITE), ("", 1, None, None), ("Test 18%", 18, SLATE, WHITE)]
-    x, by, bh = 0.6, 3.3, 0.5
+    x, by, bh = 0.6, 4.72, 0.45
     for nm, pc, col, tc in parts:
         w = total * pc / 100
         if col:
             b = rect(s, x, by, w, bh, fill=col, name=f"split_{nm.split()[0].lower()}")
-            label_in(b, nm, size=17, bold=True, color=tc)
+            label_in(b, nm, size=16, bold=True, color=tc)
         x += w
-    text(s, 0.6, by + bh + 0.04, 6.0, 0.28, "Two 1% temporal gaps separate the portions.", size=13, color=SLATE)
-    # pairing and configuration
-    text(s, 0.6, 4.25, 5.3, 0.4, "Clean calibration", size=22, bold=True, color=NAVY)
-    text(s, 0.6, 4.63, 5.3, 0.3, "versus", size=15, color=SLATE)
-    text(s, 0.6, 4.85, 5.3, 0.4, "Contaminated calibration", size=22, bold=True, color=ORANGE)
-    text(s, 0.6, 5.27, 5.3, 0.55, "Same frozen model and test scores in each pair.", size=16, color=SLATE)
-    line(s, 6.2, 4.3, 6.2, 5.75, RULE, 1.0)
-    cfg = [("20", "training seeds"), ("3", "threshold-sharing policies"), ("4", "replacement fractions: 0%, 10%, 20%, 40%"), ("9", "clients, each compromised in turn")]
-    for k, (n, lab) in enumerate(cfg):
-        yy = 4.2 + k * 0.4
-        text(s, 6.5, yy, 0.7, 0.4, n, size=22, bold=True, color=NAVY, align="r", anchor="m")
-        text(s, 7.35, yy, 5.4, 0.4, lab, size=18, color=NAVY, anchor="m")
+    text(s, 0.6, by + bh + 0.03, 6.0, 0.28, "The two gaps between the portions are 1% each.", size=13, color=SLATE, name="gap_note")
     ctrl = group(s, "matched_control_validation")
-    line(ctrl.shapes, 0.6, 5.95, SW - 0.6, 5.95, RULE, 1.0)
-    text(ctrl.shapes, 0.6, 5.98, 12.1, 0.92,
-         [[("Matched Random-Benign control: ", {"bold": True, "color": ORANGE}), ("same replacement budget, without the targeted score selection.", {"bold": True})],
-          [("Targeted contamination gave larger directional threshold shifts in all 18 non-zero main conditions (20/20 seed aggregates).", {})]],
+    line(ctrl.shapes, 0.6, 5.78, SW - 0.6, 5.78, RULE, 1.0)
+    text(ctrl.shapes, 0.6, 5.84, 12.1, 1.05,
+         [[("Matched control: ", {"bold": True, "color": ORANGE}), ("random replacement with the same budget, without targeted score selection.", {"bold": True})],
+          [("Targeted contamination produced a larger threshold shift in the intended direction in all 18 non-zero main conditions, consistently across all 20 seed aggregates.", {})]],
          size=16, color=NAVY, anchor="m")
-    text(s, 5.5, 3.84, 7.23, 0.28, "12,960 evaluation rows (9,720 non-zero) are not independent experiments.", size=13, color=SLATE, align="r", name="row_count_note")
     A.click("Matched-control finding", A.fx(ctrl, "fade", dur=0.4))
     return sl, A
 
@@ -404,7 +410,7 @@ def s08(ctx):
 # ====================================================================== 9
 def s09(ctx):
     cl = ctx.claims
-    sl, A = ctx.new("Results: Missed Attack Detection", "Mean detection-rate loss of the compromised client under threshold raising.")
+    sl, A = ctx.new("Results: Missed Attack Detection", "Detection rate: the proportion of attack observations correctly detected.")
     s = sl.shapes
     x0, x1, yb, yt = 1.5, 7.0, 5.55, 2.1
     ymax = 9.0
@@ -430,38 +436,35 @@ def s09(ctx):
         for (px_, py_) in pts:
             oval(s, px_ - 0.07, py_ - 0.07, 0.14, 0.14, fill=col, name=f"{pol}_pt")
         text(s, X(0.4) + 0.14, Y(vals[-1]) - 0.17, 1.2, 0.34, pol, size=17, bold=True, color=col)
-    # table
+    # table: 40% replacement only (the chart carries the other fractions)
     rx = 8.05
-    text(s, rx, 1.75, 4.7, 0.35, "Mean detection-rate loss, percentage points", size=16, bold=True, color=NAVY)
-    colx = [rx, rx + 1.2, rx + 1.95, rx + 2.7, rx + 3.45]
-    for c_, lab in zip(colx[1:], ["10%", "20%", "40%", "95% interval"]):
-        w = 1.25 if lab.startswith("95") else 0.75
-        text(s, c_, 2.15, w, 0.3, lab, size=14, color=SLATE, align="c" if not lab.startswith("95") else "l")
-    line(s, rx, 2.47, SW - 0.6, 2.47, RULE, 1.0)
+    text(s, rx, 1.8, 4.7, 0.6, [[("Compromised client, threshold raising", {"size": 14, "color": SLATE, "bold": False})], [("At 40% calibration-score replacement", {"bold": True})]], size=17, color=NAVY)
+    text(s, rx + 1.2, 2.55, 1.75, 0.3, "Detection-rate loss", size=14, color=SLATE, align="c")
+    text(s, rx + 3.0, 2.55, 1.75, 0.3, "95% CI at 40%", size=14, color=SLATE, align="c")
+    line(s, rx, 2.88, SW - 0.6, 2.88, RULE, 1.0)
     for r_, pol in enumerate(["Global", "Local", "Cluster"]):
-        yy = 2.55 + r_ * 0.45
-        col = POLCOL[pol]
-        text(s, colx[0], yy, 1.2, 0.4, pol, size=18, bold=True, color=col, anchor="m")
-        for c_, f in zip(colx[1:4], ["0.1", "0.2", "0.4"]):
-            text(s, c_, yy, 0.75, 0.4, f"{cl['dose'][pol][f]:.1f}", size=18, color=NAVY, align="c", anchor="m", bold=(f == "0.4"))
+        yy = 2.95 + r_ * 0.45
+        text(s, rx, yy, 1.2, 0.4, pol, size=18, bold=True, color=POLCOL[pol], anchor="m")
+        text(s, rx + 1.2, yy, 1.75, 0.4, f"{cl['dose'][pol]['0.4']:.1f} pp", size=19, bold=True, color=NAVY, align="c", anchor="m")
         lo, hi = cl["dose_ci"][pol]["0.4"]
-        text(s, colx[4], yy, 1.3, 0.4, f"{lo:.1f}–{hi:.1f}", size=16, color=SLATE, anchor="m")
+        text(s, rx + 3.0, yy, 1.75, 0.4, f"{lo:.1f}\u2013{hi:.1f}", size=17, color=SLATE, align="c", anchor="m")
     interp = group(s, "practical_interpretation")
     ig = interp.shapes
-    line(ig, rx, 4.1, SW - 0.6, 4.1, RULE, 1.0)
-    text(ig, rx, 4.2, 4.7, 0.65, [[("At 40% replacement, additional missed detections per 10,000 attack observations:", {})]], size=16, bold=True, color=NAVY)
+    line(ig, rx, 4.45, SW - 0.6, 4.45, RULE, 1.0)
+    text(ig, rx, 4.55, 4.7, 0.65, "Additional missed detections per 10,000 attack observations at 40% replacement:", size=16, bold=True, color=NAVY)
     for k, pol in enumerate(["Global", "Local", "Cluster"]):
         xx = rx + k * 1.6
-        text(ig, xx, 4.95, 1.5, 0.6, str(cl["miss_per_10k"][pol]), size=34, bold=True, color=NAVY, anchor="m")
-        text(ig, xx, 5.5, 1.5, 0.3, pol, size=16, bold=True, color=POLCOL[pol])
-    text(ig, rx, 5.95, 4.7, 0.8, "Standardized mean client rates. They are not counts of real attack incidents or a deployment forecast.", size=14, color=SLATE)
+        text(ig, xx, 5.25, 1.5, 0.6, str(cl["miss_per_10k"][pol]), size=34, bold=True, color=NAVY, anchor="m")
+        text(ig, xx, 5.8, 1.5, 0.3, pol, size=16, bold=True, color=POLCOL[pol])
+    text(ig, rx, 6.2, 4.7, 0.6, "Standardized mean client rates, not counts of real attack incidents.", size=14, color=SLATE)
     A.click("Practical interpretation at 40% replacement", A.fx(interp, "fade", dur=0.4))
     return sl, A
 
 
 # ====================================================================== 10
 def s10(ctx):
-    sl, A = ctx.new("Results: Cross-Device Propagation", "Mean detection-rate change on the other eight devices at 40% threshold raising.")
+    sl, A = ctx.new("Results: Cross-Device Propagation", "Mean detection-rate change on the other eight devices at 40% score replacement (threshold raising)")
+    sub_size(sl, 18)
     s = sl.shapes
     cols = [0.6, 4.75, 8.9]
     cw = 3.83
@@ -469,7 +472,7 @@ def s10(ctx):
     spec = [
         ("Global", f"{MINUS}3.93 pp", f"95% interval {MINUS}4.96 to {MINUS}2.91", ["The changed shared threshold", "affects every client."], set(range(1, 9))),
         ("Local", "0 pp", "zero by construction", ["The effect stays on the", "compromised client."], set()),
-        ("Cluster", "+1.55 pp", "95% interval +0.29 to +2.89", ["Effects depend on group membership:", "some devices gain, others lose."], {1, 3, 4}),
+        ("Cluster", "+1.55 pp", "95% interval +0.29 to +2.89", ["Group membership can change, so", "effects vary: some gain, others lose."], {1, 3, 4}),
     ]
     groups = []
     for (pol, num, ci, cap, hit), x0 in zip(spec, cols):
@@ -478,7 +481,7 @@ def s10(ctx):
         text(gs, x0, 1.6, cw, 0.45, pol, size=24, bold=True, color=NAVY, align="c")
         gx = x0 + (cw - (2 * g_["pitch"] + g_["tile"])) / 2
         gy = 2.15
-        device_grid(gs, gx, gy, victim=0, hit=hit, outline=SLATE if pol == "Local" else None, **g_)
+        device_grid(gs, gx, gy, victim=0, hit=hit, maybe=(set(range(1, 9)) - hit) if pol == "Cluster" else (), outline=SLATE if pol == "Local" else None, **g_)
         if pol == "Global":
             rrect(gs, gx - 0.12, gy - 0.12, 2 * g_["pitch"] + g_["tile"] + 0.24, 2 * g_["pitch"] + g_["tile"] + 0.24, fill=None, line=SLATE, lw=1.5, r=0.05)
         if pol == "Cluster":
@@ -494,7 +497,9 @@ def s10(ctx):
     text(s, 0.88, 6.57, 1.9, 0.3, "compromised client", size=13, color=SLATE, name="legend_compromised_text")
     rrect(s, 2.9, 6.62, 0.2, 0.2, fill=None, line=ORANGE, lw=1.0, r=0.2, name="legend_changed")
     text(s, 3.18, 6.57, 2.3, 0.3, "threshold also changed", size=13, color=SLATE, name="legend_changed_text")
-    text(s, 8.0, 6.57, 4.73, 0.3, "Schematic client and group layout.", size=13, color=SLATE, align="r", name="schematic_note")
+    rrect(s, 5.3, 6.62, 0.2, 0.2, fill=None, line=ORANGE, lw=1.0, r=0.2, dash="sysDot", name="legend_maybe")
+    text(s, 5.58, 6.57, 3.2, 0.3, "may change after reassignment", size=13, color=SLATE, name="legend_maybe_text")
+    text(s, 9.2, 6.57, 3.53, 0.3, "Schematic client and group layout.", size=13, color=SLATE, align="r", name="schematic_note")
     A.click("Local policy", A.fx(groups[1], "fade", dur=0.4))
     A.click("Cluster policy", A.fx(groups[2], "fade", dur=0.4))
     return sl, A
@@ -522,7 +527,7 @@ def s11(ctx):
     text(gs, 5.2, 4.8, 3.6, 0.5, "Clusters recomputed (schematic)", size=14, color=SLATE, align="c")
     text(gs, 9.4, 1.85, 3.3, 1.0, "86.7%", size=54, bold=True, color=NAVY, anchor="m")
     text(gs, 9.4, 2.85, 3.3, 1.3, "of 180 victim–seed evaluations changed the cluster partition.", size=19, color=NAVY)
-    text(gs, 9.4, 4.15, 3.3, 0.8, "40% high-score replacement, clusters recomputed.", size=14, color=SLATE)
+    text(gs, 9.4, 4.15, 3.3, 0.8, "40% calibration-score replacement (threshold raising), clusters recomputed.", size=14, color=SLATE)
     line(gs, 0.6, 5.35, SW - 0.6, 5.35, RULE, 1.0)
     text(gs, 0.6, 5.45, 12.1, 0.35, "Mean detection-rate change on the other eight devices", size=16, bold=True, color=SLATE)
     text(gs, 0.6, 5.85, 5.6, 0.45, [[("Fixed cluster assignments:  ", {"color": NAVY}), (f"{MINUS}0.83 pp", {"bold": True, "size": 24})]], size=19, color=NAVY, anchor="m")
@@ -536,7 +541,8 @@ def s11(ctx):
 # ====================================================================== 12
 def s12(ctx):
     cl = ctx.claims
-    sl, A = ctx.new("Results: False-Alarm Burden", "Fleet-average increase in false-positive rate at 40% threshold lowering.")
+    sl, A = ctx.new("Results: False-Alarm Burden", "Fleet-average increase in false-positive rate at 40% score replacement (threshold lowering)")
+    sub_size(sl, 18)
     s = sl.shapes
     x0, x1, yb, yt = 1.5, 7.1, 5.55, 2.0
     ymax = 0.7
@@ -556,16 +562,14 @@ def s12(ctx):
         text(s, bx - 0.2, yb + 0.08, bw + 0.4, 0.35, pol, size=18, bold=True, color=POLCOL[pol], align="c")
     text(s, x0, yb + 0.5, x1 - x0, 0.3, "Average over all nine devices; not the compromised client alone", size=14, color=SLATE, align="c")
     rx = 8.0
-    text(s, rx, 1.8, 4.7, 1.5,
-         [[("False-positive rate ", {"bold": True}), ("is the proportion of benign observations incorrectly classified as anomalous.", {})]],
-         size=20, color=NAVY)
-    text(s, rx, 3.15, 4.7, 1.1, "Threshold lowering increases the average false-positive rate under all three policies.", size=20, color=NAVY)
+    text(s, rx, 1.9, 4.7, 1.6,
+         [[("False-positive rate", {"bold": True}), (": the proportion of benign observations incorrectly classified as anomalous.", {})]],
+         size=20, color=NAVY, name="fpr_definition")
     obs = group(s, "dispersion_observation")
-    line(obs.shapes, rx, 4.45, SW - 0.6, 4.45, RULE, 1.0)
-    text(obs.shapes, rx, 4.55, 4.7, 2.2,
-         [[("Under Global, ", {"bold": True}), ("the average false-positive rate increases even though its relative dispersion across devices decreases.", {})],
-          [("Lower relative dispersion does not mean fewer false alarms.", {"color": SLATE, "size": 17})]],
-         size=20, color=NAVY, spacing=8)
+    line(obs.shapes, rx, 3.7, SW - 0.6, 3.7, RULE, 1.0)
+    text(obs.shapes, rx, 3.85, 4.7, 1.8,
+         [[("Under Global, ", {"bold": True}), ("the average false-positive rate increases despite lower relative dispersion across devices.", {})]],
+         size=20, color=NAVY)
     A.click("False-positive dispersion observation", A.fx(obs, "fade", dur=0.4))
     return sl, A
 
@@ -574,44 +578,47 @@ def s12(ctx):
 def s13(ctx):
     sl, A = ctx.new("Scientific Contributions", "From training integrity to calibration integrity.")
     s = sl.shapes
-    items = [("Calibration-stage vulnerability characterization",
-              "Calibration-input contamination is isolated as a distinct, security-sensitive stage after federated training, while the trained model is preserved."),
-             ("Policy-dependent propagation",
-              "Threshold-sharing configurations change detection outcomes on both compromised and uncompromised clients."),
-             ("Assignment-dependent effects",
-              "Recomputing cluster assignments can alter the magnitude and direction of detection effects across the federation.")]
+    items = [("Identifying a post-training vulnerability",
+              "Demonstrating how calibration contamination affects detection without changing the trained model."),
+             ("Characterizing cross-device propagation",
+              "Establishing how threshold-sharing policies influence the impact on compromised and uncompromised devices."),
+             ("Revealing the role of cluster reassignment",
+              "Showing how changes in group membership can alter the direction and magnitude of detection outcomes.")]
     for i, (h, b) in enumerate(items):
-        y = 1.75 + i * 1.25
+        y = 1.62 + i * 1.12
         if i:
-            line(s, 0.6, y - 0.12, SW - 0.6, y - 0.12, RULE, 1.0)
+            line(s, 0.6, y - 0.1, SW - 0.6, y - 0.1, RULE, 1.0)
         text(s, 0.6, y, 0.7, 0.9, str(i + 1), size=40, bold=True, color=NAVY, anchor="t")
-        text(s, 1.45, y, 11.2, 1.1, [[(h, {"bold": True, "size": 23})], [(b, {"size": 19, "color": SLATE})]], color=NAVY, spacing=3, name=f"contribution_{i+1}")
-    text(s, 0.6, 5.5, 12.1, 0.35, "Evidence: paired comparisons, matched controls, 20 training seeds, uncertainty estimates and sensitivity analyses.", size=16, color=SLATE, name="evidence")
+        text(s, 1.45, y, 11.2, 1.1, [[(h, {"bold": True, "size": 23})], [(b, {"size": 16, "color": SLATE})]], color=NAVY, spacing=3, name=f"contribution_{i+1}")
+    text(s, 0.6, 5.12, 12.1, 0.35, "Evidence: paired experiments, matched controls, multiple training seeds, uncertainty estimates and sensitivity analyses.", size=15, color=SLATE, name="evidence")
     imp = group(s, "implication")
-    line(imp.shapes, 0.6, 5.98, SW - 0.6, 5.98, NAVY, 1.5)
-    text(imp.shapes, 0.6, 6.03, 12.1, 0.8, "Security depends not only on model integrity, but also on calibration integrity and threshold-sharing decisions.", size=20, bold=True, color=NAVY, anchor="m")
+    line(imp.shapes, 0.6, 5.65, SW - 0.6, 5.65, NAVY, 1.5)
+    text(imp.shapes, 0.6, 5.7, 12.1, 0.7, "Security depends not only on model integrity, but also on calibration integrity and threshold-sharing decisions.", size=20, bold=True, color=NAVY, anchor="m")
+    text(imp.shapes, 0.6, 6.45, 12.1, 0.3, "This study characterizes the vulnerability and motivates protecting calibration inputs; it does not propose a defense.", size=15, color=SLATE)
     A.click("Main implication", A.fx(imp, "fade", dur=0.4))
     return sl, A
 
 
 # ====================================================================== 14
 def s14(ctx):
-    sl, A = ctx.new("Conclusion")
+    sl, A = ctx.new(None)
     s = sl.shapes
-    pts = ["Calibration is a distinct security-sensitive stage in federated anomaly detection.",
-           "Threshold-sharing policies shape how the consequences of calibration contamination spread across devices.",
-           "Calibration integrity should be considered alongside model and training integrity."]
-    for i, p in enumerate(pts):
-        y = 1.5 + i * 0.95
-        text(s, 0.6, y, 0.5, 0.8, str(i + 1), size=30, bold=True, color=NAVY)
-        text(s, 1.3, y, 11.4, 0.85, p, size=24, color=NAVY, name=f"conclusion_{i+1}")
-    line(s, 0.6, 4.5, SW - 0.6, 4.5, RULE, 1.0)
-    text(s, 0.6, 4.7, 8.0, 0.6, "Thank you for your attention.", size=30, bold=True, color=NAVY, name="thanks")
-    text(s, 0.6, 5.45, 9.0, 1.3,
-         [[("Salaheddine Naslouby", {"bold": True, "size": 20})],
-          [("naslouby.salahe@gmail.com", {"size": 18, "color": SLATE})],
-          [("Research artifact: ", {"size": 16, "color": SLATE}), ("doi.org/10.5281/zenodo.23299224", {"size": 16, "color": NAVY, "link": "https://doi.org/10.5281/zenodo.23299224"})]],
-         size=18, color=NAVY, spacing=2, name="contact")
-    pic(s, ASSETS / "qr/artifact_doi.png", 11.35, 4.75, w=1.3, name="qr_artifact_doi")
-    text(s, 10.85, 6.08, 2.3, 0.3, "Research artifact", size=12, color=SLATE, align="c")
+    t = sl.shapes.title
+    t.left, t.top, t.width, t.height = Inches(0.9), Inches(2.15), Inches(SW - 1.8), Inches(0.9)
+    tf = t.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = "Thank you for your attention."
+    r.font.name = FONT; r.font.size = Pt(40); r.font.bold = True; r.font.color.rgb = rgb(NAVY)
+    t.name = "Title"
+    line(s, SW / 2 - 0.8, 3.3, SW / 2 + 0.8, 3.3, RULE, 2.0, name="closing_rule")
+    text(s, 0.9, 3.6, SW - 1.8, 0.5, "Salaheddine Naslouby", size=24, bold=True, color=NAVY, align="c", name="presenter")
+    text(s, 0.9, 4.15, SW - 1.8, 0.4, "naslouby.salahe@gmail.com", size=19, color=SLATE, align="c", name="email")
+    text(s, 0.9, 4.62, SW - 1.8, 0.35, [[("Research artifact: ", {"color": SLATE}), ("doi.org/10.5281/zenodo.23299224", {"color": NAVY, "link": "https://doi.org/10.5281/zenodo.23299224"})]], size=16, align="c", name="artifact_link")
+    pic(s, ASSETS / "qr/artifact_doi.png", (SW - 1.15) / 2, 5.2, w=1.15, name="qr_artifact_doi")
+    lib_footer(sl, 14)
     return sl, A

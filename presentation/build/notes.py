@@ -10,10 +10,10 @@ from pptx.util import Pt
 from pptx.dml.color import RGBColor
 
 SCRIPT = {
-    1: (15, [
+    1: (20, [
         ("p", "Good morning, everyone."),
-        ("p", "My name is Salaheddine Naslouby, and today I will present our work on calibration poisoning in federated IoT anomaly detection."),
-        ("p", "This study focuses on a security-sensitive stage that takes place after the model has been trained."),
+        ("p", "My name is Salaheddine Naslouby, and today I will present our research on calibration poisoning in federated IoT anomaly detection."),
+        ("p", "Our study explores how a single compromised device can affect a detection system, even after the model has been trained."),
     ]),
     2: (30, [
         ("p", "Federated learning allows several devices to train a shared model without centralizing their raw data. Each device trains locally, using its own network traffic."),
@@ -24,11 +24,11 @@ SCRIPT = {
     ]),
     3: (25, [
         ("p", "For anomaly detection, we use an autoencoder trained on benign network traffic. It learns to reconstruct that traffic, and the reconstruction error gives us an anomaly score."),
-        ("p", "For traffic similar to what the model has learned, the error is small."),
+        ("p", "Normal traffic generally produces a low reconstruction error."),
         ("click", "Unusual traffic panel"),
         ("p", "Unusual traffic tends to produce a larger error and a higher score. Unusual does not necessarily mean malicious."),
     ]),
-    4: (30, [
+    4: (35, [
         ("p", "To decide whether an observation is anomalous, we need an alarm threshold. Scores above it are classified as anomalous."),
         ("click", "Alarm threshold"),
         ("p", "Each device calibrates its threshold so that about ninety-five percent of its benign calibration scores lie at or below it."),
@@ -36,14 +36,14 @@ SCRIPT = {
         ("p", "This calibration happens after training, and the training-side defenses we reviewed do not address this input."),
         ("p", "So our question is whether a well-trained federated detector can still become vulnerable through its calibration stage."),
     ]),
-    5: (35, [
+    5: (40, [
         ("p", "In this study, we consider three threshold-sharing policies within the same federated detection system. The trained model is the same in all three."),
         ("p", "With Global, all nine clients share one threshold, obtained by averaging their individual thresholds."),
         ("click", "Local policy"),
         ("p", "With Local, each client keeps its own threshold."),
         ("click", "Cluster policy"),
         ("p", "With Cluster, clients with similar calibration-score statistics form three groups, and each group shares a threshold."),
-        ("p", "Only the sharing differs, so we can study how a calibration problem spreads."),
+        ("p", "This allows us to study how threshold sharing affects the impact of calibration poisoning."),
     ]),
     6: (40, [
         ("p", "The intervention takes place after training. One client at a time is compromised, and part of its benign calibration scores is replaced with selected scores from its own benign distribution. The threshold is recomputed, while the model and the test scores do not change."),
@@ -51,7 +51,7 @@ SCRIPT = {
         ("p", "Raising the threshold can turn detected attacks into missed detections."),
         ("click", "Threshold lowering"),
         ("p", "Lowering it makes more benign observations trigger false alarms."),
-        ("p", "This is a score-level analysis. We do not claim that these scores can be produced through real network traffic."),
+        ("p", "Our experiments focus on calibration scores. We do not demonstrate how such scores could be produced through network traffic."),
     ]),
     7: (25, [
         ("p", "We use the N-BaIoT dataset, which contains recorded traffic from nine physical IoT devices, including doorbells, cameras, a thermostat and a baby monitor."),
@@ -61,48 +61,48 @@ SCRIPT = {
         ("p", "For each training seed, we train a shared model and keep it frozen. We then compare clean and contaminated calibration, with the same model and the same test scores in each pair."),
         ("p", "We evaluate three policies, four replacement fractions and twenty seeds, with each of the nine clients compromised in turn."),
         ("click", "Matched-control finding"),
-        ("p", "As a control, we replace the same number of scores at random. In all eighteen non-zero main conditions, targeted contamination shifts the threshold further in the intended direction, in all twenty seed aggregates."),
+        ("p", "As a control, we replace the same number of scores at random. Across all eighteen main conditions, targeted contamination produced a larger threshold shift in the intended direction than matched random replacement. This result was consistent across all twenty seed averages."),
     ]),
-    9: (45, [
+    9: (40, [
         ("p", "We start with missed attacks on the compromised device."),
         ("p", "The detection-rate loss grows with the replacement fraction under all three policies. At forty percent, it ranges from five and a half to almost eight percentage points, and Local shows the largest loss."),
         ("click", "Practical interpretation"),
-        ("p", "This corresponds to roughly five hundred fifty to eight hundred additional missed detections per ten thousand attack observations. These are standardized rates, not real incident counts."),
+        ("p", "To put this in perspective, we see roughly five hundred fifty to eight hundred additional missed detections. These figures express the average detection loss per ten thousand attack observations."),
         ("p", "The compromised device suffers even though the trained model never changes."),
     ]),
-    10: (45, [
+    10: (40, [
         ("p", "What about the other devices?"),
         ("p", "Under Global, their detection rate drops by almost four percentage points, because the shared threshold changes for everyone."),
         ("click", "Local policy"),
         ("p", "Under Local, they are unaffected, because each device keeps its own threshold."),
         ("click", "Cluster policy"),
-        ("p", "Under Cluster, the average rises slightly, but this is not a general improvement. The effects depend on group membership, so some devices gain and others lose."),
+        ("p", "Under Cluster, the average rises slightly, but this is not a general improvement. The effects depend on group membership, and the groups can change, so some devices gain while others lose."),
         ("p", "Threshold sharing changes how the effects of calibration contamination spread across the federation."),
     ]),
     11: (35, [
         ("p", "To understand the Cluster result, we recomputed the groups after contamination. The diagram shows an initial grouping."),
         ("click", "Recomputed groups and comparison"),
-        ("p", "After contamination, group membership can change. At forty percent replacement, nearly eighty-seven percent of the evaluations gave a different partition."),
-        ("p", "With fixed groups, the other devices lose about eight tenths of a percentage point on average. With recomputed groups, they gain about one and a half."),
-        ("p", "So group membership matters, although this does not mean that every device benefits."),
+        ("p", "After contamination, group membership can change. At forty percent replacement, the cluster configuration changed in nearly eighty-seven percent of the evaluations."),
+        ("p", "With fixed groups, the average detection rate on the other devices decreases. When the groups are recomputed, the average increases instead."),
+        ("p", "These are average effects, not gains experienced by every device."),
     ]),
     12: (25, [
         ("p", "The second objective concerns false alarms: the proportion of benign observations that are incorrectly classified as anomalous."),
         ("p", "Lowering the threshold increases the average rate under all three policies."),
         ("click", "Dispersion observation"),
-        ("p", "Under Global, the rates become relatively less dispersed across devices, but their average still increases. Lower relative dispersion does not mean fewer false alarms."),
+        ("p", "Under Global, the false-positive rates become relatively more similar across devices, even though their average increases. More similar rates do not mean fewer false alarms."),
     ]),
     13: (45, [
         ("p", "Our first contribution is to characterize a vulnerability after training: changing calibration inputs affects detection, even though the trained model is preserved."),
         ("p", "Second, the impact of one compromised client depends on how thresholds are shared."),
         ("p", "Third, recomputing cluster assignments can change both the size and the direction of the effects on other devices."),
-        ("p", "These findings rest on paired comparisons, matched controls, twenty seeds, uncertainty estimates and sensitivity analyses."),
+        ("p", "These findings are supported by paired experiments, matched controls and sensitivity analyses."),
         ("click", "Main implication"),
-        ("p", "Overall, security depends not only on model integrity, but also on calibration integrity and threshold-sharing decisions."),
+        ("p", "Overall, security depends not only on model integrity, but also on calibration integrity and threshold-sharing decisions. Our study characterizes this vulnerability and motivates protecting the calibration inputs."),
     ]),
     14: (15, [
-        ("p", "To conclude, protecting training alone is not enough. Calibration is a separate stage, and threshold sharing determines how far a calibration problem can spread."),
-        ("p", "Calibration integrity deserves the same attention as model integrity."),
+        ("p", "To conclude, our results show that protecting the trained model alone is not enough."),
+        ("p", "Calibration integrity and the way thresholds are shared also play an important role in federated IoT security."),
         ("p", "Thank you for your attention."),
     ]),
 }
