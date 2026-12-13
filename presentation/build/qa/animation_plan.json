@@ -1,0 +1,85 @@
+[
+  {
+    "slide": 1,
+    "clicks": []
+  },
+  {
+    "slide": 2,
+    "clicks": [
+      "Local model updates travel to the server",
+      "Aggregated model returns to the devices"
+    ]
+  },
+  {
+    "slide": 3,
+    "clicks": [
+      "Compare unusual traffic with benign traffic"
+    ]
+  },
+  {
+    "slide": 4,
+    "clicks": [
+      "Calibrated threshold",
+      "Calibration stage and research question"
+    ]
+  },
+  {
+    "slide": 5,
+    "clicks": [
+      "Local policy",
+      "Cluster policy"
+    ]
+  },
+  {
+    "slide": 6,
+    "clicks": [
+      "Threshold raising",
+      "Threshold lowering"
+    ]
+  },
+  {
+    "slide": 7,
+    "clicks": []
+  },
+  {
+    "slide": 8,
+    "clicks": [
+      "Matched-control finding"
+    ]
+  },
+  {
+    "slide": 9,
+    "clicks": [
+      "Practical interpretation at 40% replacement"
+    ]
+  },
+  {
+    "slide": 10,
+    "clicks": [
+      "Local policy",
+      "Cluster policy"
+    ]
+  },
+  {
+    "slide": 11,
+    "clicks": [
+      "Recomputed groups and comparison"
+    ]
+  },
+  {
+    "slide": 12,
+    "clicks": [
+      "False-positive dispersion observation"
+    ]
+  },
+  {
+    "slide": 13,
+    "clicks": [
+      "Main implication"
+    ]
+  },
+  {
+    "slide": 14,
+    "clicks": []
+  }
+]

@@ -1,0 +1,192 @@
+{
+  "rows_total": 12960,
+  "rows_nonzero": 9720,
+  "seeds": 20,
+  "fractions": [
+    0.0,
+    0.1,
+    0.2,
+    0.4
+  ],
+  "dose": {
+    "Global": {
+      "0.0": 0.0,
+      "0.1": 4.5,
+      "0.2": 5.1,
+      "0.4": 6.6
+    },
+    "Local": {
+      "0.0": 0.0,
+      "0.1": 6.5,
+      "0.2": 7.3,
+      "0.4": 7.9
+    },
+    "Cluster": {
+      "0.0": 0.0,
+      "0.1": 3.9,
+      "0.2": 4.7,
+      "0.4": 5.5
+    }
+  },
+  "dose_ci": {
+    "Global": {
+      "0.1": [
+        2.9,
+        6.1
+      ],
+      "0.2": [
+        3.4,
+        6.8
+      ],
+      "0.4": [
+        4.9,
+        8.2
+      ]
+    },
+    "Local": {
+      "0.1": [
+        4.4,
+        8.9
+      ],
+      "0.2": [
+        5.2,
+        9.8
+      ],
+      "0.4": [
+        5.9,
+        10.4
+      ]
+    },
+    "Cluster": {
+      "0.1": [
+        2.4,
+        5.6
+      ],
+      "0.2": [
+        3.3,
+        6.3
+      ],
+      "0.4": [
+        4.0,
+        7.3
+      ]
+    }
+  },
+  "miss_per_10k": {
+    "Global": 662,
+    "Local": 788,
+    "Cluster": 550
+  },
+  "nonvictim_tpr": {
+    "Global": [
+      -3.93,
+      -4.96,
+      -2.91
+    ],
+    "Local": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Cluster": [
+      1.55,
+      0.29,
+      2.89
+    ]
+  },
+  "cluster": {
+    "reassign_rate_pct": 86.7,
+    "n_rows": 180,
+    "mean_n_reassigned": 7.3,
+    "singleton_poisoned_pct": 48.9,
+    "victim_size_clean": 3.21,
+    "victim_size_poisoned": 2.48,
+    "fixed_nv_tpr_pp": -0.83,
+    "recomp_nv_tpr_pp": 1.55,
+    "fixed_victim_dtau": 0.333,
+    "recomp_victim_dtau": 0.93,
+    "modal_sizes": "[4, 3, 2]"
+  },
+  "fpr_fleet_pp": {
+    "Global": [
+      0.171,
+      0.156,
+      0.188
+    ],
+    "Local": [
+      0.381,
+      0.372,
+      0.391
+    ],
+    "Cluster": [
+      0.584,
+      0.431,
+      0.715
+    ]
+  },
+  "cv_fpr_delta": {
+    "Global": [
+      -0.021,
+      -0.023,
+      -0.019
+    ],
+    "Local": [
+      0.058,
+      0.049,
+      0.067
+    ],
+    "Cluster": [
+      0.065,
+      0.006,
+      0.116
+    ]
+  },
+  "gate2_conditions": 18,
+  "gate1_failures_main": [
+    [
+      "Global",
+      "threshold_lower",
+      "0.1"
+    ]
+  ],
+  "global_lower10_material_seeds": 4,
+  "dtau_raise": {
+    "Global-0.1": 0.034,
+    "Global-0.2": 0.063,
+    "Global-0.4": 0.104,
+    "Local-0.1": 0.308,
+    "Local-0.2": 0.567,
+    "Local-0.4": 0.934,
+    "Cluster-0.1": 0.26,
+    "Cluster-0.2": 0.524,
+    "Cluster-0.4": 0.93
+  },
+  "scale": {
+    "tau_ratio": 6.85,
+    "tau_cv": 0.655,
+    "raw_cv_clean": 0.919,
+    "norm_cv_clean": 1.052,
+    "raw_vdfpr": -0.00642,
+    "norm_vdfpr": -0.00406
+  },
+  "feature_reservoir_dtau": {
+    "Global": 0.024,
+    "Local": 0.214,
+    "Cluster": 0.166
+  },
+  "dup_rate_local40": 0.366,
+  "gate_settings": 225,
+  "k_sensitivity": {
+    "K2-init1": 0.633,
+    "K2-init10": 0.906,
+    "K3-init1": 0.853,
+    "K3-init10": 0.93,
+    "K4-init1": 0.933,
+    "K4-init10": 0.934
+  },
+  "interp": {
+    "dup": 0.012,
+    "shift": 0.932
+  },
+  "ledger_failed": 0
+}
